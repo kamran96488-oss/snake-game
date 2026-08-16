@@ -273,3 +273,20 @@ button:disabled { opacity: 0.6; cursor: default; transform: none; }
     justify-content: space-between;
   }
 }
+
+.sound-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 14px;
+}
+.icon-btn {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  background: #2a4a57;
+  color: #e8f4f8;
+  box-shadow: none;
+}
+.icon-btn.off {
+  opacity: 0.5;
+}

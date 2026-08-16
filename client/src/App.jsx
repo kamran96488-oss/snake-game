@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import GameBoard from './components/GameBoard.jsx';
 import Hud from './components/Hud.jsx';
 import DPad from './components/DPad.jsx';
 import Leaderboard from './components/Leaderboard.jsx';
 import GameControls from './components/GameControls.jsx';
+import SoundControls from './components/SoundControls.jsx';
 import { useSnakeGame, SPEED_LEVELS } from './game/useSnakeGame.js';
 import { STAGES } from './game/stages.js';
+import * as sound from './game/sound.js';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
 
@@ -25,6 +27,54 @@ export default function App() {
     const target = STAGES.find((s) => s.id === selectedStageId) || STAGES[0];
     reset(target.minScore);
   };
+
+  // Prime the Web Audio API on the first user interaction — browsers
+  // block audio until the user has interacted with the page at least once.
+  useEffect(() => {
+    const prime = () => {
+      sound.primeAudio();
+      window.removeEventListener('pointerdown', prime);
+      window.removeEventListener('keydown', prime);
+    };
+    window.addEventListener('pointerdown', prime);
+    window.addEventListener('keydown', prime);
+    return () => {
+      window.removeEventListener('pointerdown', prime);
+      window.removeEventListener('keydown', prime);
+    };
+  }, []);
+
+  // Eat sound: fires whenever the snake grows by one segment.
+  const prevSnakeLengthRef = useRef(snake.length);
+  useEffect(() => {
+    if (snake.length > prevSnakeLengthRef.current) {
+      sound.playEat();
+    }
+    prevSnakeLengthRef.current = snake.length;
+  }, [snake.length]);
+
+  // Stage-up sound
+  useEffect(() => {
+    if (stageToast) sound.playStageUp();
+  }, [stageToast]);
+
+  // Game over / win sound
+  const wasGameOverRef = useRef(false);
+  useEffect(() => {
+    if (gameOver && !wasGameOverRef.current) {
+      win ? sound.playWin() : sound.playGameOver();
+    }
+    wasGameOverRef.current = gameOver;
+  }, [gameOver, win]);
+
+  // Background music follows whether the game is actively running
+  useEffect(() => {
+    if (!gameOver && !paused) {
+      sound.startMusic();
+    } else {
+      sound.stopMusic();
+    }
+  }, [gameOver, paused]);
 
   const handleSaveScore = async () => {
     const name = playerName.trim() || 'Player';
@@ -69,6 +119,8 @@ export default function App() {
         onSelectedStageChange={setSelectedStageId}
         onJumpToStage={handleJumpToStage}
       />
+
+      <SoundControls />
 
       <div className="canvas-wrap">
         <GameBoard snake={snake} food={food} stage={stage} direction={direction} onSwipe={setDirection} />

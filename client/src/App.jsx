@@ -3,7 +3,9 @@ import GameBoard from './components/GameBoard.jsx';
 import Hud from './components/Hud.jsx';
 import DPad from './components/DPad.jsx';
 import Leaderboard from './components/Leaderboard.jsx';
-import { useSnakeGame } from './game/useSnakeGame.js';
+import GameControls from './components/GameControls.jsx';
+import { useSnakeGame, SPEED_LEVELS } from './game/useSnakeGame.js';
+import { STAGES } from './game/stages.js';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
 
@@ -11,11 +13,18 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [playerName, setPlayerName] = useState(() => localStorage.getItem('snakeName') || '');
   const [saveStatus, setSaveStatus] = useState('idle'); // idle | saving | saved | error
+  const [selectedStageId, setSelectedStageId] = useState(STAGES[0].id);
 
   const {
     snake, food, score, best, gameOver, paused, win, stage, stageToast, direction,
+    speedLevel, setSpeedLevel,
     setDirection, togglePause, reset,
   } = useSnakeGame({ onGameOver: () => setSaveStatus('idle') });
+
+  const handleJumpToStage = () => {
+    const target = STAGES.find((s) => s.id === selectedStageId) || STAGES[0];
+    reset(target.minScore);
+  };
 
   const handleSaveScore = async () => {
     const name = playerName.trim() || 'Player';
@@ -47,6 +56,19 @@ export default function App() {
     >
       <h1>🐍 Snake</h1>
       <Hud score={score} best={best} stageName={stage.name} />
+
+      <GameControls
+        paused={paused}
+        gameOver={gameOver}
+        onTogglePause={togglePause}
+        speedLevel={speedLevel}
+        onSpeedChange={setSpeedLevel}
+        speedLevels={SPEED_LEVELS}
+        stages={STAGES}
+        selectedStageId={selectedStageId}
+        onSelectedStageChange={setSelectedStageId}
+        onJumpToStage={handleJumpToStage}
+      />
 
       <div className="canvas-wrap">
         <GameBoard snake={snake} food={food} stage={stage} direction={direction} onSwipe={setDirection} />

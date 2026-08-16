@@ -8,6 +8,19 @@ const INITIAL_SNAKE = [
 ];
 const INITIAL_DIRECTION = { x: 1, y: 0 };
 
+// User-adjustable speed levels. Level 3 is the game's normal/default
+// speed; lower levels slow every stage down, higher levels speed
+// every stage up. This multiplier is applied on top of each stage's
+// own speed, so it works consistently across all stages and survives
+// automatic stage-based speed increases.
+export const SPEED_LEVELS = [
+  { level: 1, label: 'Slow', multiplier: 0.7 },
+  { level: 2, label: 'Relaxed', multiplier: 0.85 },
+  { level: 3, label: 'Normal', multiplier: 1 },
+  { level: 4, label: 'Fast', multiplier: 1.3 },
+  { level: 5, label: 'Very Fast', multiplier: 1.6 },
+];
+
 export function useSnakeGame({ onGameOver } = {}) {
   const [snake, setSnake] = useState(INITIAL_SNAKE);
   const [food, setFood] = useState({ x: 14, y: 10 });
@@ -18,6 +31,12 @@ export function useSnakeGame({ onGameOver } = {}) {
   const [win, setWin] = useState(false);
   const [stageToast, setStageToast] = useState(null);
   const [direction, setDirectionState] = useState(INITIAL_DIRECTION);
+  const [speedLevel, setSpeedLevel] = useState(() => parseInt(localStorage.getItem('snakeSpeedLevel') || '3', 10));
+
+  const setSpeedLevelAndSave = useCallback((level) => {
+    setSpeedLevel(level);
+    localStorage.setItem('snakeSpeedLevel', String(level));
+  }, []);
 
   const directionRef = useRef(INITIAL_DIRECTION);
   const nextDirectionRef = useRef(INITIAL_DIRECTION);
@@ -46,14 +65,14 @@ export function useSnakeGame({ onGameOver } = {}) {
     [isBlocked]
   );
 
-  const reset = useCallback(() => {
-    const startStage = getStageForScore(0);
+  const reset = useCallback((startScore = 0) => {
+    const startStage = getStageForScore(startScore);
     directionRef.current = INITIAL_DIRECTION;
     nextDirectionRef.current = INITIAL_DIRECTION;
     stageIdRef.current = startStage.id;
     setDirectionState(INITIAL_DIRECTION);
     setSnake(INITIAL_SNAKE);
-    setScore(0);
+    setScore(startScore);
     setGameOver(false);
     setPaused(false);
     setWin(false);
@@ -81,6 +100,8 @@ export function useSnakeGame({ onGameOver } = {}) {
   useEffect(() => {
     if (gameOver || paused) return undefined;
     const currentStage = getStageForScore(score);
+    const multiplier = SPEED_LEVELS.find((s) => s.level === speedLevel)?.multiplier || 1;
+    const effectiveInterval = Math.max(30, Math.round(currentStage.speed / multiplier));
 
     const id = setInterval(() => {
       directionRef.current = nextDirectionRef.current;
@@ -145,10 +166,10 @@ export function useSnakeGame({ onGameOver } = {}) {
         }
         return newSnake;
       });
-    }, currentStage.speed);
+    }, effectiveInterval);
 
     return () => clearInterval(id);
-  }, [gameOver, paused, score, food, isBlocked, spawnFood, onGameOver]);
+  }, [gameOver, paused, score, food, isBlocked, spawnFood, onGameOver, speedLevel]);
 
   // Keyboard controls
   useEffect(() => {
@@ -177,6 +198,7 @@ export function useSnakeGame({ onGameOver } = {}) {
 
   return {
     snake, food, score, best, gameOver, paused, win, stage, stageToast, direction,
+    speedLevel, setSpeedLevel: setSpeedLevelAndSave,
     setDirection, togglePause, reset,
   };
 }

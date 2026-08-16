@@ -228,3 +228,48 @@ button:disabled { opacity: 0.6; cursor: default; transform: none; }
   .keys-hint { display: none; }
   .touch-hint { display: block; }
 }
+
+/* Game controls: pause button + speed & stage selectors */
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto 16px;
+  max-width: 420px;
+}
+.pause-toggle-btn {
+  padding: 8px 18px;
+  font-size: 0.9rem;
+}
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: #a8c6d1;
+}
+.control-group select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #4a7a8a;
+  background: #12232e;
+  color: #e8f4f8;
+  font-size: 0.85rem;
+}
+.jump-stage-btn {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  .game-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control-group {
+    justify-content: space-between;
+  }
+}

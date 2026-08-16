@@ -36,13 +36,14 @@ export default function Leaderboard({ refreshKey }) {
     <div className="leaderboard">
       <h3>🏆 Top Scores</h3>
       {loading && <p className="lb-status">Loading...</p>}
-      {error && <p className="lb-status">Leaderboard abhi unavailable hai</p>}
+      {error && <p className="lb-status">Leaderboard is currently unavailable.</p>}
       {!loading && !error && (
         <ol>
-          {scores.length === 0 && <li className="lb-empty">Koi score nahi hai, sabse pehle aap banao!</li>}
+          {scores.length === 0 && <li className="lb-empty">There is no score yet. Please create it first!</li>}
           {scores.map((s, i) => (
             <li key={s.id || i}>
               <span className="lb-rank">#{i + 1}</span>
+              
               <span className="lb-name">{s.name}</span>
               <span className="lb-score">{s.score}</span>
             </li>

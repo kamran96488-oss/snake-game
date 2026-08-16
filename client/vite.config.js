@@ -7,5 +7,5 @@ import react from '@vitejs/plugin-react';
 // Exception: if your repo is named "yourusername.github.io", use base: '/'
 export default defineConfig({
   plugins: [react()],
-  base: '/REPO_NAME/',
+  base: '/',
 });
